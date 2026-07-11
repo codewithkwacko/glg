@@ -1,0 +1,86 @@
+{% schema %}
+{
+  "name": "Made To Measure",
+  "tag": "section",
+  "settings": [],
+  "presets": [
+    {
+      "name": "Made To Measure Fields"
+    }
+  ]
+}
+{% endschema %}
+
+<div class="made-to-measure-wrapper">
+  <!-- Checkbox -->
+  <div class="mesurment_button">
+    <input type="checkbox" id="toggleStyle" name="toggleStyle" class="mesurment_inputhide" />
+    <label for="toggleStyle" class="mesurment_button">Made To Measure + ₹1000</label>
+  </div>
+
+  <!-- Measurement Fields -->
+  <div id="styleTarget" class="fields" style="display: none;">
+    <label class="form__label_oscar">All dimensions must be measured in inches</label>
+    <div class="field1">
+      <label>Chest (in)</label><input class="field_input" type="number" name="properties[Chest]">
+      <label>Height (in)</label><input class="field_input" type="number" name="properties[Height]">
+      <label>Shoulder (in)</label><input class="field_input" type="number" name="properties[Shoulder]">
+      <label>Hips (in)</label><input class="field_input" type="number" name="properties[Hips]">
+      <label>Natural Waist (in)</label><input class="field_input" type="number" name="properties[Natural Waist]">
+      <label>Length (in)</label><input class="field_input" type="number" name="properties[Length]">
+      <label>Lower Waist (in)</label><input class="field_input" type="number" name="properties[Lower Waist]">
+      <label>Sleeves (in)</label><input class="field_input" type="number" name="properties[Sleeves]">
+    </div>
+  </div>
+</div>
+
+<style>
+.mesurment_button {
+  margin: 15px 0;
+  display: block;
+  font-weight: bold;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.fields {
+  padding: 20px;
+  background: #f9f9f9;
+  border-radius: 8px;
+  margin-top: 10px;
+  border: 1px solid #ddd;
+}
+
+.field1 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+}
+
+.field1 label {
+  font-weight: 600;
+  margin-top: 10px;
+}
+
+.field_input {
+  padding: 8px;
+  border-radius: 5px;
+  border: 1px solid #ccc;
+  width: 100%;
+}
+</style>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  const toggle = document.getElementById("toggleStyle");
+  const target = document.getElementById("styleTarget");
+
+  toggle.addEventListener("change", function () {
+    if (this.checked) {
+      target.style.display = "block";
+    } else {
+      target.style.display = "none";
+    }
+  });
+});
+</script>

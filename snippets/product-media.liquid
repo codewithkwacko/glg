@@ -1,0 +1,1092 @@
+<!-- product-media.liquid -->
+
+{%- liquid
+    assign lazy = false
+
+    case media_style
+    when 'media-bottom' 
+       assign layout_style = ' photos-thumb-bottom '
+    when 'media-left' 
+        assign layout_style = 'photos-thumb-left d-flex '
+    when 'media-right' 
+        assign layout_style = ' photos-thumb-right d-flex '
+    when 'media-nothumb' 
+        assign layout_style = ' photos-nothumb '
+    when 'media-list' 
+        assign layout_style = ' photos-thumb-list '
+    when 'media-grid' 
+        assign layout_style = ' photos-thumb-grid '
+    when 'media-collage-1' 
+        assign layout_style = ' photos-thumb-collage-1 '
+    when 'media-collage-2' 
+        assign layout_style = ' photos-thumb-collage-2 '
+    endcase 
+
+    assign layout_mobile = ''
+    if  media_style == 'media-list' or  media_style == 'media-grid' or  media_style == 'media-collage-1' or  media_style == 'media-collage-2'
+        assign layout_mobile = ' d-md-none '
+    elsif media_style == 'media-nothumb'
+        assign layout_mobile = ' hide '
+    endif
+    -%}
+    <style>
+       .gallery-container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            overflow: hidden;
+            margin-bottom: 30px;
+        }
+        
+  .featured-image {
+    width: 100%;
+    padding: 1rem; /* Or remove if not needed */
+    background: linear-gradient(45deg, #f8f9fa, #e9ecef);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border-bottom: 1px solid #ddd;
+}
+
+.featured-image img {
+    width: 100%;
+    height: auto;
+    object-fit: contain;
+    transition: transform 0.3s ease;
+    display: block;
+}
+
+
+
+     .prev-arrow, .next-arrow {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background:#000000;
+            color: white;
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            z-index: 100;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+      /* Hide arrows on screens smaller than 768px */
+@media screen and (max-width: 768px) {
+  .prev-arrow,
+  .next-arrow {
+    display: none !important;
+  }
+}
+
+
+        .prev-arrow {
+            left: 20px;
+        }
+
+        .next-arrow {
+            right: 20px;
+        }
+
+        .prev-arrow:hover, .next-arrow:hover {
+           
+            transform: translateY(-50%) scale(1.1);
+        }
+
+        .prev-arrow:active, .next-arrow:active {
+            transform: translateY(-50%) scale(0.95);
+        }
+
+        .prev-arrow svg, .next-arrow svg {
+            width: 24px;
+            height: 24px;
+        }
+
+        .featured-image img:hover {
+            transform: scale(1.02);
+        }
+        
+        .featured-info {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            background: rgba(0,0,0,0.7);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 1.1rem;
+        }
+        
+      .thumbnails {
+  display: flex;
+  flex-direction: row;
+  overflow-x: auto;
+  gap: 15px;
+  padding: 20px;
+  scroll-behavior: smooth;
+  width: 675px; /* ⬅️ Fits exactly 6 thumbnails */
+}
+
+.thumbnail-item {
+  border-radius: 10px;
+  overflow: hidden;
+  cursor: pointer;
+  position: relative;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+  transition: all 0.3s ease;
+  aspect-ratio: 1 / 1;
+  background: #f8f9fa;
+  width: 100px;
+  height: 100px;
+  flex-shrink: 0; /* Important to keep item from shrinking */
+}
+
+      .thumbnails::-webkit-scrollbar {
+  height: 6px;
+}
+
+.thumbnails::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.thumbnails::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 4px;
+  transition: background 0.3s ease;
+}
+
+.thumbnails:hover::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.4);
+}
+
+
+        
+        .thumbnail-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        .thumbnail-item.is-active {
+            border: 3px solid #e74c3c;
+            transform: scale(1.05);
+        }
+        
+        .thumbnail-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+     
+        
+        .thumbnail-badge {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background: #3498db;
+            color: white;
+            font-size: 0.7rem;
+            padding: 3px 6px;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+       .controls button {
+            background: #e35353;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+      .hide {
+        display:none;
+      }
+        
+        /* button:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 8px rgba(0,0,0,0.15);
+        } */
+        
+        .input-section {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            margin-top: 20px;
+            width: 100%;
+        }
+        
+        .input-section h2 {
+            color: #3498db;
+            margin-bottom: 15px;
+            font-size: 1.8rem;
+        }
+        
+        .url-input {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .url-input input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+        
+        .url-input button {
+            padding: 12px 20px;
+        }
+        
+        .image-list {
+            background: #f8f9fa;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 15px;
+            max-height: 200px;
+            overflow-y: auto;
+            margin-top: 15px;
+        }
+        
+        .image-item {
+            padding: 10px;
+            border-bottom: 1px dashed #ddd;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .image-item:last-child {
+            border-bottom: none;
+        }
+        
+        .image-item button {
+            padding: 6px 12px;
+            font-size: 0.9rem;
+            background: #e74c3c;
+        }
+        
+        .image-item button:hover {
+            background: #c0392b;
+        }
+        
+        @media (max-width: 768px) {
+            .featured-image {
+                height: auto;
+            }
+            
+           .thumbnail-item {
+    width: 80px;
+    height: 80px;
+  }
+           
+        }
+        
+        @media (max-width: 480px) {
+            /* .featured-image {
+                height: 250px;
+            } */
+      .thumbnail-item {
+  width: 80px; /* ← fixed */
+  height: 80px;
+  background: #ccc;
+  flex-shrink: 0;
+}
+
+           .featured-image{
+             padding:0;
+             height:auto;
+           }
+    .featured-image img {
+    width: 100%;
+  height: 100%;
+  object-fit: cover;
+  }
+.thumbnails {
+  display: flex;
+  flex-direction: row;
+  gap: 8px;
+  padding: 6px;
+  width: 400px;
+  overflow-x: auto;
+  scroll-behavior: smooth;
+}
+
+          /*  */
+            
+            .controls {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+           .controls button {
+                width: 100%;
+                max-width: 300px;
+            }
+            
+            .url-input {
+                flex-direction: column;
+            }
+        }
+      
+        .photos-thumb-left .photos__item--main{
+            position: relative;
+            flex: 1 1 auto;
+        }
+        .photos-thumb-left .photos__item--thumbs{
+            flex: 0 0 80px;
+            max-width: 80px;
+            order: -1;
+            margin-right: 15px;
+        }
+        .photos-thumb-left .product-single__thumbnails{
+            margin: -8px 0;
+        }
+        .photos-thumb-left .product-single__thumbnails .product-single__thumbnail-item{
+            padding: 8px 2px;
+        }
+        .photos-thumb-right .photos__item--main{
+            position: relative;
+            flex: 1 1 auto;
+        }
+        .photos-thumb-right .photos__item--thumbs{
+            flex: 0 0 80px;
+            max-width: 80px;
+            order: 1;
+            margin-left: 15px;
+        }
+        .photos-thumb-right .product-single__thumbnails{
+            margin: -8px 0;
+        }
+        .photos-thumb-right .product-single__thumbnails .product-single__thumbnail-item{
+            padding: 8px 2px;
+        }
+        @media(min-width:768px){
+          .photos-thumb-grid,.photos-thumb-collage-1,.photos-thumb-collage-2, .photos-thumb-list  {
+            --g-gutter:16px;
+            --g-hgutter:8px;
+          }
+          .photos-thumb-bottom .product-single__photo{
+            margin:0 0 24px 0;
+          }
+            .product-single__photo{
+                margin:0 0 var(--g-gutter) 0;
+                }
+                .photos-thumb-grid .my-gallery{
+                display: -ms-flexbox;
+                display: flex;
+                -ms-flex-wrap: wrap;
+                flex-wrap: wrap;
+                margin-right: calc(0px - var(--g-hgutter));
+                margin-left: calc(0px - var(--g-hgutter));
+            }
+            .photos-thumb-grid .product-single__photo{
+                padding-left: var(--g-hgutter);
+                padding-right: var(--g-hgutter);
+                margin:0 0 var(--g-gutter) 0;
+                flex: 0 0 50%;
+                max-width: 50%;
+            }
+            .photos-thumb-collage-1 .my-gallery{
+                display: -ms-flexbox;
+                display: flex;
+                -ms-flex-wrap: wrap;
+                flex-wrap: wrap;
+                margin-right: calc(0px - var(--g-hgutter));
+                margin-left: calc(0px - var(--g-hgutter));
+            }
+            .photos-thumb-collage-1 .product-single__photo{
+                padding-left: var(--g-hgutter);
+                padding-right: var(--g-hgutter);
+                margin:0 0 var(--g-gutter) 0;
+                flex: 0 0 50%;
+                max-width: 50%;
+            }
+            .photos-thumb-collage-1 .product-single__photo:nth-child(1){
+                flex: 0 0 100%;
+                max-width: 100%;
+            }
+            .photos-thumb-collage-2 .my-gallery{
+                display: -ms-flexbox;
+                display: flex;
+                -ms-flex-wrap: wrap;
+                flex-wrap: wrap;
+                margin-right: calc(0px - var(--g-hgutter));
+                margin-left: calc(0px - var(--g-hgutter));
+            }
+            .photos-thumb-collage-2 .product-single__photo{
+                padding-left: var(--g-hgutter);
+                padding-right: var(--g-hgutter);
+                margin:0 0 var(--g-gutter) 0;
+                flex: 0 0 50%;
+                max-width: 50%;
+            }
+            .photos-thumb-collage-2 .product-single__photo:nth-child(3n+1){
+                flex: 0 0 100%;
+                max-width: 100%;
+            }
+        }
+
+      .belongs-to-selected-variant {
+  border: 2px solid #1ab21a;
+  box-shadow: 0 0 5px #0f0;
+}
+
+      .zoom-button {
+    position: absolute;
+    bottom: 10px;
+    right: 10px;
+    background: rgba(255,255,255,0.7);
+    border: none;
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    cursor: pointer;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  
+  .lightbox-modal {
+    display: none;
+    position: fixed;
+    z-index: 10000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0,0,0,0.9);
+  }
+  
+  .lightbox-content {
+    margin: auto;
+    display: block;
+    width: 80%;
+    max-width: 1200px;
+    max-height: 80vh;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+  }
+  
+  .close-lightbox {
+    position: absolute;
+    top: 20px;
+    right: 35px;
+    color: #f1f1f1;
+    font-size: 40px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+    </style>
+    
+<div class="photos {{ layout_style }}">
+  <!-- <div id="variant-groups-debug">
+  {% assign variant_groups = product.metafields.custom.variant_images_grouping_list.value %}
+  {% assign product_title_clean = product.title | downcase | strip %}
+  
+  {% for variant in product.variants %}
+    {% assign variant_title_clean = variant.title | downcase | split: ' / ' | first | strip %}
+    {% assign handle_prefix = product.handle | split: '-' | first %}
+    {% assign combined_key = handle_prefix | append: variant_title_clean %}
+    
+    {% assign image_urls = '' %}
+    {% assign fallback_group = null %}
+    {% assign default_group = null %}
+    {% assign matched_reason = "none" %}
+
+    <div style="border: 1px solid #ccc; padding: 10px; margin: 10px;">
+      <p><strong>Variant:</strong> {{ variant.title }}</p>
+      <p><strong>Variant ID:</strong> {{ variant.id }}</p>
+      <p><strong>variant_title_clean:</strong> {{ variant_title_clean }}</p>
+      <p><strong>combined_key:</strong> {{ combined_key }}</p>
+      <p><strong>product_title_clean:</strong> {{ product_title_clean }}</p>
+
+      {% for group in variant_groups %}
+      {% assign group_name = group.name | downcase | strip %}
+      {% assign clean_prefix = handle_prefix | downcase | strip %}
+         <p>clean title: <strong>{{ handle_prefix }}</strong></p>
+        <p>Checking group: <strong>{{ group_name }}</strong></p>
+       
+        {% if group_name == combined_key %}
+          {% assign image_urls = group.file_grouping.value %}
+          {% assign matched_reason = "matched_combined_key" %}
+          {% break %}
+        {% endif %}
+
+        {% if group_name == variant_title_clean %}
+          {% assign image_urls = group.file_grouping.value %}
+          {% assign matched_reason = "matched_variant_title_clean" %}
+          {% break %}
+        {% endif %}
+        
+        {% if group_name == handle_prefix %}
+           <p>ja na chomu: <strong>{{ group_name }}</strong></p>
+          {% assign image_urls = group.file_grouping.value %}
+          {% assign matched_reason = "matched_product_title_clean" %}
+          {% break %}
+        {% endif %}
+
+
+        {% if group_name == clean_prefix %}
+           <p>ja na chomu: <strong>{{ group_name }}</strong></p>
+          {% assign image_urls = group.file_grouping.value %}
+          {% assign matched_reason = "matched_product_title_clean" %}
+          {% break %}
+        {% endif %}
+        {% if group_name contains product.handle %}
+          {% assign fallback_group = group %}
+        {% endif %}
+
+        {% if group_name == "default" or group_name == "black" or group_name == "red" %}
+          {% assign default_group = group %}
+        {% endif %}
+      {% endfor %}
+
+      {% if image_urls == '' and fallback_group != null %}
+        {% assign image_urls = fallback_group.file_grouping.value %}
+        {% assign matched_reason = "fallback_group" %}
+      {% elsif image_urls == '' and default_group != null %}
+        {% assign image_urls = default_group.file_grouping.value %}
+        {% assign matched_reason = "default_group" %}
+      {% endif %}
+
+      <p><strong>Matched reason:</strong> {{ matched_reason }}</p>
+
+      <p><strong>Image URLs:</strong></p>
+      <ul>
+        {% for image in image_urls %}
+          <li>{{ image | image_url }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+  {% endfor %}
+</div> -->
+
+
+
+
+   <div class="photos-cover">
+        <!-- <header>
+            <h1>Dynamic Image Gallery</h1>
+            <p class="subtitle">Pass an array of image URLs to the gallery function to render a responsive gallery with the first image selected</p>
+        </header> -->
+        
+        <div class="gallery-container" id="galleryContainer">
+            <!-- Gallery will be rendered here -->
+        </div>
+        
+        <div class="controls">
+            <button id="prevBtn" class="hide">Previous</button>
+            <button id="nextBtn" class="hide">Next</button>
+            <button id="randomBtn" class="hide" >Random</button>
+        </div>
+        
+        <div class="input-section hide">
+            <h2>Manage Gallery Images</h2>
+            <div class="url-input">
+                <input type="text" id="imageUrl" placeholder="Enter image URL">
+                <button id="addBtn">Add Image</button>
+            </div>
+            
+            <div class="image-list" id="imageList">
+                <div class="image-item">
+                    <span>No images added yet</span>
+                </div>
+            </div>
+            
+            <div class="controls" style="margin-top: 20px;">
+                <button id="updateGallery">Render Gallery</button>
+                <button id="resetGallery">Reset Gallery</button>
+            </div>
+        </div>
+     
+    </div>
+
+ 
+  
+    {%- if product.images.size > 1 -%}
+   
+<script id="variant-groups-json" type="application/json">
+{
+  {% assign variant_groups = product.metafields.custom.variant_images_grouping_list.value %}
+  {% for variant in product.variants %}
+    "{{ variant.id }}": {
+      "title": "{{ variant.title | escape }}",
+      "matched_group_images": [
+        {% assign variant_title_clean = variant.title | downcase | split: ' / ' | first | strip %}
+        {% assign handle_prefix = product.handle | split: '-' | first %}
+        {% assign combined_key = handle_prefix | append: variant_title_clean %}
+
+        {% assign image_urls = '' %}
+        {% assign fallback_urls = '' %}
+
+        {% for group in variant_groups %}
+          {% assign group_name = group.name | downcase | strip %}
+          
+          {% if group_name == combined_key %}
+            {% assign image_urls = group.file_grouping.value %}
+            {% break %}
+          {% elsif group_name == handle_prefix %}
+            {% assign fallback_urls = group.file_grouping.value %}
+          {% endif %}
+        {% endfor %}
+
+        {% if image_urls == '' and fallback_urls != '' %}
+          {% assign image_urls = fallback_urls %}
+        {% endif %}
+
+        {% for image in image_urls %}
+          "{{ image | image_url }}"{% unless forloop.last %},{% endunless %}
+        {% endfor %}
+      ]
+    }{% unless forloop.last %},{% endunless %}
+  {% endfor %}
+}
+</script>
+
+      <script id="default-group-json" type="application/json">
+{
+  "default": [
+    {% assign handle_prefix = product.handle | split: '-' | first %}
+    {% assign variant_groups = product.metafields.custom.variant_images_grouping_list.value %}
+    {% assign fallback_urls = '' %}
+
+    {% for group in variant_groups %}
+      {% assign group_name = group.name | downcase | strip %}
+      {% if group_name == handle_prefix %}
+        {% assign fallback_urls = group.file_grouping.value %}
+        {% break %}
+      {% endif %}
+    {% endfor %}
+
+    {% for image in fallback_urls %}
+      {
+        "url": "{{ image | image_url }}",
+        "title": "",
+        "type": ""
+      }{% unless forloop.last %},{% endunless %}
+    {% endfor %}
+  ]
+}
+</script>
+
+
+
+
+
+  <script>
+  {%- liquid
+    capture arrow_left  
+    render 'icon-arrow-left' 
+    endcapture
+    capture arrow_right  
+    render 'icon-arrow-right'  
+    endcapture 
+    capture arrow_up  
+    render 'icon-arrow-up' 
+    endcapture
+    capture arrow_down  
+    render 'icon-arrow-down' 
+    endcapture
+  -%}
+  var sliderArrows = {
+    left: {{ arrow_left | json }},
+    right: {{ arrow_right | json }},
+    up: {{ arrow_up | json }},
+    down: {{ arrow_down | json }}
+  };
+
+
+  
+      // for to append data if relaod and there is images
+      function checkVariantParamAndUpdate(id) {
+  const variantJsonEl = document.getElementById('variant-groups-json');
+  if (!variantJsonEl) return;
+
+  let variantImageMap;
+  try {
+    variantImageMap = JSON.parse(variantJsonEl.textContent || variantJsonEl.innerText);
+  } catch (e) {
+    console.error('Failed to parse variant image JSON', e);
+    return;
+  }
+
+  const variantObj = variantImageMap[id];
+  if (variantObj) {
+    const updatedImages = variantObj.matched_group_images.map(url => {
+  // If the URL already starts with "http", keep it as is
+  if (url.startsWith('http')) return url;
+  return 'https:' + url;
+});
+
+          const images = updatedImages.map(url => ({
+  url: url,
+  title: '',      // leave blank as you said
+  type: 'Image'   // or whatever default type you prefer
+}));
+
+          console.log('clean img:',updatedImages)
+        gallery.updateImages(images)
+  }
+}
+      
+      function createGallery(containerId, images) {
+    const container = document.getElementById(containerId);
+    if (!container) {
+      console.error(`Container with ID ${containerId} not found`);
+      return;
+    }
+    
+    // Create gallery HTML structure with arrows
+    container.innerHTML = `
+      <div class="featured-image">
+        <img id="featuredImg" src="" alt="Featured Image">
+        <button class="arrow prev-arrow">${sliderArrows.left}</button>
+        <button class="arrow next-arrow">${sliderArrows.right}</button>
+      </div>
+      <div class="thumbnails" id="thumbnailsContainer"></div>
+    `;
+    
+    const thumbnailsContainer = container.querySelector('#thumbnailsContainer');
+    const featuredImg = container.querySelector('#featuredImg');
+    const prevArrow = container.querySelector('.prev-arrow');
+    const nextArrow = container.querySelector('.next-arrow');
+    
+    let currentIndex = 0;
+    
+    // Function to render thumbnails
+    function renderThumbnails() {
+      thumbnailsContainer.innerHTML = '';
+      
+      if (!images || images.length === 0) {
+        featuredImg.src = '';
+        return;
+      }
+      
+      images.forEach((img, index) => {
+        const thumb = document.createElement('div');
+        thumb.className = 'thumbnail-item';
+        if (index === currentIndex) {
+          thumb.classList.add('is-active');
+        }
+        
+        thumb.dataset.index = index;
+        thumb.innerHTML = `<img src="${img.url}" alt="Thumbnail ${index + 1}">`;
+        
+        thumb.addEventListener('click', () => {
+          selectImage(index);
+        });
+        
+        thumbnailsContainer.appendChild(thumb);
+      });
+      
+      // Set initial featured image
+      if (images.length > 0) {
+        selectImage(0);
+      }
+    }
+    
+    // Function to select an image
+    function selectImage(index) {
+      if (index < 0 || index >= images.length) return;
+      
+      currentIndex = index;
+      const img = images[index];
+      
+      // Update featured image
+      featuredImg.src = img.url;
+      
+      // Update active class
+      const thumbnails = thumbnailsContainer.querySelectorAll('.thumbnail-item');
+      thumbnails.forEach((thumb, i) => {
+        if (i === index) {
+          thumb.classList.add('is-active');
+        } else {
+          thumb.classList.remove('is-active');
+        }
+      });
+    }
+    
+    // Navigation functions
+    function prevImage() {
+      if (images.length === 0) return;
+      const newIndex = (currentIndex - 1 + images.length) % images.length;
+      selectImage(newIndex);
+    }
+    
+    function nextImage() {
+      if (images.length === 0) return;
+      const newIndex = (currentIndex + 1) % images.length;
+      selectImage(newIndex);
+    }
+    
+    function randomImage() {
+      if (images.length === 0) return;
+      const newIndex = Math.floor(Math.random() * images.length);
+      selectImage(newIndex);
+    }
+    
+    // Add event listeners to arrows
+    prevArrow.addEventListener('click', prevImage);
+    nextArrow.addEventListener('click', nextImage);
+    
+    // Initialize gallery
+    renderThumbnails();
+    
+    // Return public API
+    return {
+      selectImage,
+      prevImage,
+      nextImage,
+      randomImage,
+      updateImages: (newImages) => {
+        images = newImages;
+        renderThumbnails();
+      },
+      getCurrentImage: () => images[currentIndex],
+      getCurrentIndex: () => currentIndex
+    };
+  }
+        
+        // default images
+    let initialImages = []
+
+    // cehck if url contains id 
+      const defaultScript = document.getElementById('default-group-json');
+  let defaultImages = [];
+
+        if (defaultScript) {
+    try {
+      const json = JSON.parse(defaultScript.textContent || defaultScript.innerText);
+      defaultImages = json.default || [];
+      console.log("Default fallback images:", defaultImages);
+      initialImages = defaultImages
+       // gallery.updateImages( defaultImages)
+    } catch (e) {
+      console.error("Failed to parse default group JSON:", e);
+    }
+  }
+      
+
+        
+        // Initialize gallery
+        let gallery = createGallery('galleryContainer', initialImages);
+        
+        // DOM elements for image management
+        const imageUrlInput = document.getElementById('imageUrl');
+        const addBtn = document.getElementById('addBtn');
+        const imageList = document.getElementById('imageList');
+        const updateBtn = document.getElementById('updateGallery');
+        const resetBtn = document.getElementById('resetGallery');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const randomBtn = document.getElementById('randomBtn');
+        
+        // User's image collection
+        let userImages = [...initialImages];
+        
+        // Render image list
+        function renderImageList() {
+            imageList.innerHTML = '';
+            
+            if (userImages.length === 0) {
+                imageList.innerHTML = '<div class="image-item"><span>No images added yet</span></div>';
+                return;
+            }
+            
+            userImages.forEach((img, index) => {
+                const item = document.createElement('div');
+                item.className = 'image-item';
+                item.innerHTML = `
+                    <span>${img.title || `Image ${index + 1}`}</span>
+                    <button data-index="${index}">Remove</button>
+                `;
+                imageList.appendChild(item);
+            });
+            
+            // Add event listeners to remove buttons
+            const removeButtons = imageList.querySelectorAll('button');
+            removeButtons.forEach(button => {
+                button.addEventListener('click', (e) => {
+                    const index = parseInt(e.target.dataset.index);
+                    userImages.splice(index, 1);
+                    renderImageList();
+                });
+            });
+        }
+        
+        // Add new image
+        addBtn.addEventListener('click', () => {
+            const url = imageUrlInput.value.trim();
+            if (url) {
+                userImages.push({
+                    url: url,
+                    title: `Image ${userImages.length + 1}`
+                });
+                imageUrlInput.value = '';
+                renderImageList();
+            }
+        });
+        
+        // Update gallery with user's images
+        updateBtn.addEventListener('click', () => {
+            gallery.updateImages(userImages);
+        });
+        
+        // Reset gallery
+        resetBtn.addEventListener('click', () => {
+            userImages = [...initialImages];
+            renderImageList();
+            gallery.updateImages(userImages);
+        });
+        
+        // Navigation controls
+        prevBtn.addEventListener('click', () => gallery.prevImage());
+        nextBtn.addEventListener('click', () => gallery.nextImage());
+        randomBtn.addEventListener('click', () => gallery.randomImage());
+
+      // touch listner
+    const galleryContainer = document.getElementById('galleryContainer');
+let touchStartX = 0;
+let touchEndX = 0;
+
+galleryContainer.addEventListener('touchstart', (e) => {
+    touchStartX = e.changedTouches[0].screenX;
+}, false);
+
+galleryContainer.addEventListener('touchend', (e) => {
+    touchEndX = e.changedTouches[0].screenX;
+    handleSwipe();
+}, false);
+
+function handleSwipe() {
+    const threshold = 50; // minimum swipe distance to trigger navigation
+    
+    if (touchEndX < touchStartX - threshold) {
+        // Swipe left - go to next image
+        gallery.nextImage();
+    } else if (touchEndX > touchStartX + threshold) {
+        // Swipe right - go to previous image
+        gallery.prevImage();
+    }
+}
+
+        // Example event listener
+        document.addEventListener('imageSelected', (e) => {
+            console.log('Image selected:', e.detail.image.title);
+        });
+        
+        // Initialize image list
+        renderImageList();
+
+  let currentURL = window.location.href;
+
+
+
+
+
+
+  function checkURLChange() {
+    const newURL = window.location.href;
+      const urlParam = new URLSearchParams(window.location.search);
+      const variantid = urlParams.get('variant');
+     if(!variantid){
+       
+     }
+
+    if (newURL !== currentURL) {
+      currentURL = newURL;
+
+      const urlParams = new URLSearchParams(window.location.search);
+      const variantId = urlParams.get('variant');
+
+      if (variantId) {
+        const variantJsonEl = document.getElementById('variant-groups-json');
+        if (!variantJsonEl) return;
+
+        let variantImageMap;
+        try {
+          variantImageMap = JSON.parse(variantJsonEl.textContent || variantJsonEl.innerText);
+        } catch(e) {
+          console.error('Failed to parse variant image JSON', e);
+          return;
+        }
+          console.log('obj',variantImageMap)
+        const variantObj = variantImageMap[variantId];
+
+        if (variantObj) {
+          console.log("images:",variantObj.matched_group_images)
+          const updatedImages = variantObj.matched_group_images.map(url => {
+  // If the URL already starts with "http", keep it as is
+  if (url.startsWith('http')) return url;
+  return 'https:' + url;
+});
+
+          const images = updatedImages.map(url => ({
+  url: url,
+  title: '',      // leave blank as you said
+  type: 'Image'   // or whatever default type you prefer
+}));
+
+          console.log('clean img:',updatedImages)
+        gallery.updateImages(images)
+        }
+      }
+    }
+  }
+
+  // Override pushState to detect URL changes
+  // const originalPushState = history.pushState;
+  // history.pushState = function(state, title, url) {
+  //   originalPushState.apply(history, [state, title, url]);
+  //   checkURLChange();
+  // };
+
+  // Listen for back/forward navigation
+  window.addEventListener('popstate', checkURLChange);
+      const urlParams = new URLSearchParams(window.location.search);
+  const variantId = urlParams.get('variant');
+     checkVariantParamAndUpdate(variantId)
+
+  // Periodic fallback check for URL change
+  setInterval(checkURLChange, 500);
+
+  // Initial check on page load
+  // document.addEventListener('DOMContentLoaded', () => {
+  //   checkURLChange();
+  // });
+</script>
+
+    {%- endif -%}
+  </div>
+  
+
+ 

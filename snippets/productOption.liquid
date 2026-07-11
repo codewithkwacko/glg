@@ -1,0 +1,125 @@
+<!-- productOption.liquid -->
+<style>
+.size-only-selected {
+  background-color: #000 !important;
+  color: #fff !important;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+</style>
+
+
+
+
+
+{%- if product_selector == 'radio' -%}
+  {%- liquid
+    assign isColor = false
+    assign optionName = option.name | handleize
+    assign option_index = loop
+  -%}
+{%- if optionName contains 'colo' -%}
+{%- assign isColor = true -%}
+{%- endif -%}
+<fieldset class="single-option-radio {% if isColor %} single-color {{ size_color }} {% if color_circle %}roud-color{% endif %} {% endif %} "
+          name="{{ option.name | handleize }}"
+          id="ProductSelect-option-{{ firstloop }}">
+  
+  {%- for value in option.values -%}
+    {%- liquid
+      assign variant_label_state = true 
+      if product.options.size == 1 
+        unless product.variants[firstloop].available 
+        assign variant_label_state = false 
+        endunless 
+      endif 
+      for variant in product.variants
+        assign vOption = 'option' | append: option_index 
+        if value == variant[vOption] 
+        assign currenVariant = variant 
+        break 
+        endif 
+      endfor 
+      assign hasImage = false 
+      if isColor and currenVariant.image 
+      assign hasImage = true 
+      endif 
+    -%}
+  <input type="radio"
+        {% if option.selected_value == value -%} checked="checked"{%- endif %}
+        {% unless variant_label_state -%} disabled="disabled"{%- endunless %}
+         value="{{ value | escape }}"
+         data-index="option{{ option_index }}"
+         name="{{ option.name | handleize }}"
+         class="single-option-selector-{{ section.id }}  single-option-selector__radio{% unless variant_label_state %} disabled{% endunless %}"
+         id="ProductSelect-option-{{ option.name | handleize }}-{{ value | escape }}">
+    {%- assign optionNameLower = option.name | downcase -%}
+
+{%- if optionNameLower contains 'color' or optionNameLower contains 'size' -%}
+  <label 
+    <label 
+    {% if hasImage %} title="{{ value | escape }}" 
+    {%- if sw_color_product -%} 
+    {% comment %}
+    {% if currenVariant.metafields.color.swatch and optionName contains 'colo' %}
+      style="background-color: {{ currenVariant.metafields.color.swatch }}"
+    {% elsif currenVariant.metafields.image.swatch and optionName contains 'colo' %}
+      style="background-size: cover; background-image: url('{{ currenVariant.metafields.image.swatch | image_url: width: 64 }}')"
+    {% else %}
+      style="background-color:{{ value | escape }};"
+    {% endif %}
+  {% endcomment %}
+    style="background-color:{{ value | escape | handle }};"
+    {% else %} 
+    style="background-image:url({{ currenVariant.image.src | image_url: width: 300 }}); background-size: cover; width: 80px; height: 80px;" 
+    {% endif %}{% endif %}
+     class=" {% if isColor %}
+      st-color-{{ value | handle }}
+      {% if option.selected_value == value %} selected-color {% endif %}
+    {% else %}
+      size-label
+      {% if option.selected_value == value %} size-only-selected {% endif %}
+    {% endif %}
+    {% unless variant_label_state %} disabled{% endunless %}"  
+          for="ProductSelect-option-{{ option.name | handleize }}-{{ value | escape }}"{% unless variant_label_state %} class="disabled"{% endunless %}>
+      {%- unless hasImage -%}{{ value | escape }}{%- endunless -%}
+    </label>
+    {%- endif -%}
+  {%- endfor -%}
+</fieldset>
+{%- else -%}
+<select class="single-option-selector  single-option-selector-{{ section.id }} product-form__input"
+        id="SingleOptionSelector-{{ firstloop }}"
+        data-name="{{ option.name }}"
+        data-index="option{{ loop }}">
+  {%- for value in option.values -%}
+  <option value="{{ value | escape }}"{% if option.selected_value == value %} selected="selected"{% endif %}>{{ value }}</option>
+  {%- endfor -%}
+</select>
+{%- endif -%}
+<script>
+  document.querySelectorAll('input[type="radio"]').forEach(radio => {
+    radio.addEventListener('change', function () {
+      const optionIndex = this.dataset.index;
+      const value = this.value;
+
+      // Remove selected class from all labels of this option group
+      document.querySelectorAll(`input[data-index="${optionIndex}"]`).forEach(input => {
+        const label = document.querySelector(`label[for="${input.id}"]`);
+        if (label) {
+          label.classList.remove('selected-color', 'size-only-selected');
+        }
+      });
+
+      // Add selected class to the newly selected label
+      const selectedLabel = document.querySelector(`label[for="${this.id}"]`);
+      if (selectedLabel) {
+        if (selectedLabel.classList.contains('st-color-' + value.toLowerCase().replace(/\s+/g, '-'))) {
+          selectedLabel.classList.add('selected-color');
+        } else {
+          selectedLabel.classList.add('size-only-selected');
+        }
+      }
+    });
+  });
+</script>
+

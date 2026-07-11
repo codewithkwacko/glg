@@ -1,0 +1,360 @@
+<!doctype html>
+<html class="no-js " lang="{{ shop.locale }}">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="theme-color" content="{{ settings.color_header_bg }}">
+    <link rel="preconnect" href="//cdn.shopify.com" crossorigin>
+    <link rel="dns-prefetch" href="//cdn.shopify.com">
+    <link rel="preconnect" href="//fonts.shopify.com" crossorigin>
+    <link rel="dns-prefetch" href="//fonts.shopify.com">
+    <link rel="canonical" href="{{ canonical_url }}">
+    <link rel="preconnect" href="https://fonts.shopifycdn.com" crossorigin>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <script src="https://cdn.sidepanda.com/depo-deposit.min.js" defer></script>
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+    <style>
+      .header.dismiss {
+  z-index: 10000 !important;
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.hidee{
+  display:block;
+}
+
+    </style>
+
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,200;0,300;0,400;0,500;0,600;0,700;0,800;1,200;1,300;1,400;1,500;1,600;1,700;1,800&display=swap" rel="stylesheet">
+    {%- if settings.favicon != blank -%}
+      <link rel="shortcut icon" href="{{ settings.favicon | image_url: width: 32, height: 32 }}" type="image/png">
+    {%- endif -%}
+
+    <title>
+      {{ page_title }}
+      {% if current_tags %}
+        {% assign meta_tags = current_tags | join: ', ' %}
+        &ndash;
+        {{ 'general.meta.tags' | t: tags: meta_tags }}
+      {% endif %}
+      {% if current_page != 1 %}
+        &ndash;
+        {{ 'general.meta.page' | t: page: current_page }}
+      {% endif %}
+      {% unless page_title contains shop.name %}
+        &ndash;
+        {{ shop.name }}
+      {% endunless %}
+    </title>
+   
+    {%- if page_description -%}
+      <meta name="description" content="{{ page_description | escape }}">
+      {% else %}
+      <meta name="description" content="{{ settings.meta_description | escape }}">
+    {%- endif -%}
+    
+    {%- render 'social-meta-tags' -%}
+    {%- render 'header-css' -%}
+      <script src="{{ 'global.js' | asset_url }}" defer="defer"></script>
+      {% comment %} <script>
+      window.CurrencyUtils = {
+  async fetch() {
+    try {
+      const res = await fetch("https://shopify-internationl.goodleather.workers.dev/");
+      const data = await res.json();
+
+      if (data && data.rates) {
+        localStorage.setItem("currencyData", JSON.stringify(data));
+        console.log("✅ Currency data stored:", data);
+      }
+    } catch (err) {
+      console.error("❌ Error fetching currency data:", err);
+    }
+  },
+
+  getData() {
+    const raw = localStorage.getItem("currencyData");
+    return raw ? JSON.parse(raw) : null;
+  },
+
+  convert(amountInINR) {
+    const data = this.getData();
+    if (!data) return amountInINR;
+
+    // adjust depending on how your API sends "rate"
+    const currencyRate = data.rate || data.rates;  
+
+    let converted = amountInINR * currencyRate;
+    if (currencyRate < 1) {
+      converted *= 1.2;
+    } else if (currencyRate > 1) {
+      converted *= 0.9;
+    }
+
+    return Number(converted.toFixed(2));
+  },
+
+  getSymbol() {
+    const data = this.getData();
+    return data ? data.symbol : "₹";
+  }
+};
+
+// Run once per session
+{% comment %} document.addEventListener("DOMContentLoaded", async () => {
+  if (!localStorage.getItem("currencyData")) {
+    await window.CurrencyUtils.fetch();
+  }
+}); {% endcomment %}
+      </script> {% endcomment %}
+    {{ content_for_header }}
+  </head>
+
+
+
+  <body class="template-{{ template | replace: '.', ' ' | truncatewords: 1, '' | handle }} body-theme {% if settings.productpage == 'product-2' or settings.productpage == 'product-6' or settings.productpage == 'product-7' %} product-hide-breadcrumb {% endif %}">
+    
+   {% section 'websensepro-custom-font' %}
+    {% assign lazy = false %}
+    <img {% if lazy %} loading = "lazy" {% endif %} width="99998" height="99999" alt="index" style="pointer-events: none; position: absolute; top: 0; left: 0; width: 98vw; height: 99vh; max-width: 98vw; max-height: 99vh;" src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz48c3ZnIHdpZHRoPSI5OTk5OXB4IiBoZWlnaHQ9Ijk5OTk5cHgiIHZpZXdCb3g9IjAgMCA5OTk5OSA5OTk5OSIgdmVyc2lvbj0iMS4xIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIj48ZyBzdHJva2U9Im5vbmUiIGZpbGw9Im5vbmUiIGZpbGwtb3BhY2l0eT0iMCI+PHJlY3QgeD0iMCIgeT0iMCIgd2lkdGg9Ijk5OTk5IiBoZWlnaHQ9Ijk5OTk5Ij48L3JlY3Q+IDwvZz4gPC9zdmc+">
+    {%- render 'loading' -%}
+    {%- section 'announcement-bar-slide' -%}
+    {%- section 'header' -%}
+    {%- section 'store-messages' -%}
+    <div class="page-container page-element is-moved-by-drawer">
+      {%- render 'breadcrumb' -%}
+      <main class="main-content" id="MainContent" role="main">
+        {%- if settings.enable_animationscroll -%}
+          <div id="js-scroll">
+          {% endif %}
+          {%- if settings.enable_animationscroll -%}
+            <div data-scroll-section>
+            {% endif %}
+            {%- render 'slideshow' -%}
+            {%- if settings.enable_animationscroll -%}
+            </div>
+          {% endif %}
+          {{ content_for_layout }}
+          {%- if settings.enable_animationscroll -%}
+          </div>
+        {% endif %}
+      </main>
+
+     {%- liquid
+      section 'banner-footer'
+      section 'newsletter-footer'
+      section 'footer'
+      if template == 'index' or request.design_mode
+      section 'pnewsletter'
+      endif
+      section 'product-suggest'
+      section 'cookie-policy'
+      section 'custom-color'
+     -%}
+    </div>
+    {%- liquid
+      render 'back-to-top' 
+      render 'menu-mobile' 
+      render 'bottom-contents' 
+      render 'quickview' 
+      render 'popup-compare' 
+      render 'header-js' 
+    -%}
+     <!-- Your custom script -->
+     
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+
+  const selectedCurrency = localStorage.getItem('currencyWidget') 
+      || countryMap[window.Shopify.country];
+
+  // the 3 input wrappers
+  const mobileBox = document.querySelector('.mobile-no-inner');
+  const emailBox = document.querySelector('.email-no-inner');
+  const whatsappBox = document.querySelector('.whatsapp-no-inner');
+   const loginBox = document.querySelector(".login-box.step-box-wrapper");
+   const otherLoginBox = document.querySelector(".other-options-box")
+
+  function activate(box) {
+    mobileBox.classList.remove('active');
+    emailBox.classList.remove('active');
+    whatsappBox.classList.remove('active');
+
+    box.classList.add('active');
+  }
+
+  // Logic
+  if (selectedCurrency !== 'INR') {
+        setTimeout(() => {
+      mobileBox.classList.remove("active");
+      whatsappBox.classList.remove("active");
+      emailBox.classList.add("active");
+
+      loginBox.setAttribute("data-active", "email");
+
+      // Hard-force hide mobile
+    otherLoginBox.style.display = "none";
+    }, 400); 
+  } else {
+    // Not India → show email only
+    {% comment %} mobileBox.classList.remove("active"); {% endcomment %}
+    {% comment %} whatsappBox.classList.remove("active"); {% endcomment %}
+  }
+
+});
+
+ (function () {
+  const EXCLUDED_VARIANT_ID = 46116139106490;
+
+  function updateCartCountOnceFound() {
+    const interval = setInterval(() => {
+      const cartWrapper = document.querySelector('.cart-icon-wrapper');
+      const badge = document.querySelector('.cart-count-badge');
+      const miniCartCount = document.querySelector('.js-cart-count');
+
+      if (cartWrapper) {
+        // Badge will be updated once we fetch the cart
+        updateCartCount();
+        clearInterval(interval);
+      }
+    }, 300);
+  }
+
+  function updateCartCount() {
+    fetch('/cart.js')
+      .then(res => res.json())
+      .then(cart => {
+        if (!cart || !cart.items) return;
+
+        const filteredItems = cart.items.filter(item => item.variant_id !== EXCLUDED_VARIANT_ID);
+        const filteredCount = filteredItems.reduce((total, item) => total + item.quantity, 0);
+
+        const badge = document.querySelector('.cart-count-badge');
+        const miniCartCount = document.querySelector('.js-cart-count');
+
+        // 🟠 Update existing
+        if (badge) {
+          badge.textContent = filteredCount;
+        }
+
+        if (miniCartCount) {
+          miniCartCount.textContent = `(${filteredCount})`;
+        }
+
+        // 🟢 If no badge but items exist, create it and inject
+        if (!badge && filteredCount > 0) {
+          const cartWrapper = document.querySelector('.cart-icon-wrapper');
+          if (cartWrapper) {
+            const newBadge = document.createElement('span');
+            newBadge.className = 'cart-count-badge';
+            newBadge.textContent = filteredCount;
+            cartWrapper.appendChild(newBadge);
+            console.log('✅ Injected missing cart-count-badge');
+          }
+        }
+      })
+      .catch(err => console.error('Failed to fetch cart:', err));
+  }
+
+  // Run on page load
+  updateCartCountOnceFound();
+
+  // When cart is changed via AJAX
+  const originalFetch = window.fetch;
+  window.fetch = async (...args) => {
+    const response = await originalFetch(...args);
+    const [url] = args;
+
+    if (url.includes('/cart/add.js') || url.includes('/cart/change.js')) {
+      setTimeout(updateCartCountOnceFound, 400);
+    }
+
+    return response;
+  };
+
+   
+  // Fallback
+     window.addEventListener('cart:updated', (event) => {
+  console.log('🛒 Cart was updated!');
+  console.log('Details:', event.detail);
+
+  // 👉 Your logic here
+  updateCartCountOnceFound()
+});
+  // setInterval(updateCartCountOnceFound, 5000);
+})();
+ // (function() {
+ //    const originalFetch = window.fetch;
+ //    window.fetch = async (...args) => {
+ //      const [resource] = args
+ //           console.log('some cart data:', resource)
+
+ //      if (typeof resource === 'string' && resource.includes('/cart')) {
+ //        console.log('📦 Cart-related fetch detected:', resource);
+ //      }
+
+ //      const response = await originalFetch(...args);
+ //      const clone = response.clone();
+
+ //      clone.text().then(body => {
+ //        if (resource.includes('/cart')) {
+ //          console.log('🧾 Cart Response:', body);
+ //        }
+ //      });
+
+ //      return response;
+ //    };
+ //  })();
+
+    (function () {
+  const origOpen = XMLHttpRequest.prototype.open;
+  const origSend = XMLHttpRequest.prototype.send;
+
+  XMLHttpRequest.prototype.open = function(method, url, ...rest) {
+    this._method = method;
+    this._url = url;
+    return origOpen.call(this, method, url, ...rest);
+  };
+
+  XMLHttpRequest.prototype.send = function(body) {
+    const startTime = performance.now();
+    
+    this.addEventListener('load', function () {
+      const duration = (performance.now() - startTime).toFixed(2);
+      console.log(`📡 [XHR] ${this._method} ${this._url} (${duration}ms)`);
+      console.log('📤 Request Body:', body);
+      console.log('📩 Response:', this.responseText);
+
+      // 🔥 Optional: detect cart updates
+      if (this._url.includes('/cart') || this.responseText.includes('"items"')) {
+        console.log('🛒 Cart likely updated!');
+        window.dispatchEvent(new CustomEvent('cart:updated', {
+  detail: {
+    itemsCount: 3,
+    totalPrice: 1999
+  }
+}));
+
+        // 🔔 Trigger your code here (e.g., update UI, send analytics, etc.)
+      }
+    });
+
+    return origSend.call(this, body);
+  };
+})();
+
+
+
+
+
+  </script>
+
+  </body>
+</html>

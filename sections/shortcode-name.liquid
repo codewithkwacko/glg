@@ -1,0 +1,18 @@
+        {%- assign collection_handle = 'featured-products' -%}
+        {%- assign products = collections[collection_handle].products -%}
+
+        {%- if products -%}
+          <div class="shortcode-wrapper">
+            <h2 class="shortcode-title">Featured Products</h2>
+            <div class="shortcode-products">
+              {% for product in products limit: 3 %}
+                <div class="shortcode-product">
+                  <a href="{{ product.url }}" title="{{ product.title }}">
+                    <img src="{{ product.featured_image | img_url: 'small' }}" alt="{{ product.title }}">
+                    <p>{{ product.title }}</p>
+                  </a>
+                </div>
+              {% endfor %}
+            </div>
+          </div>
+        {%- endif -%}

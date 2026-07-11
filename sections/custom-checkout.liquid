@@ -1,0 +1,666 @@
+<div id="international-checkout-container">
+  <!-- Loader Overlay -->
+<div id="loader-overlay" class="hide">
+  <div class="loader"></div>
+ <p id="redirect-text">Redirecting to details page...</p>
+</div>
+
+  <h1>Checkout</h1>
+  <form id="checkout-form">
+    <div class="form-group">
+      <input type="text" id="name" name="name" required placeholder=" ">
+      <label for="name">Full Name</label>
+    </div>
+    <div class="form-group">
+      <input type="email" id="email" name="email" required placeholder=" ">
+      <label for="email">Email</label>
+    </div>
+    <div class="form-group">
+      <input type="text" id="address" name="address" required placeholder=" ">
+      <label for="address">Address</label>
+    </div>
+    {% comment %} <div class="form-group">
+      <input type="tel" id="phone" name="phone" required placeholder="example +1 9999">
+      <label for="phone">Phone</label>
+    </div> {% endcomment %}
+      <div class="form-group">
+      <input type="text" id="address1" name="address1" required placeholder=" ">
+      <label for="address1">Address Line 1</label>
+    </div>
+    <div class="form-group">
+      <input type="text" id="address2" name="address2" placeholder=" ">
+      <label for="address2">Address Line 2 (Optional)</label>
+    </div>
+     {% comment %} <div class="form-group">
+      <input type="text" id="state" name="state" required placeholder=" ">
+      <label for="city">state</label>
+    </div> {% endcomment %}
+    <div class="form-group">
+      <input type="text" id="city" name="city" required placeholder=" ">
+      <label for="city">City</label>
+    </div>
+    <div class="form-group">
+      <input type="text" id="state" name="state" required placeholder=" ">
+      <label for="state">State/Province</label>
+    </div>
+   <div class="form-group">
+  <select id="country" name="country" required>
+    <option value="" disabled selected>Select your country</option>
+    <option value="Bangladesh">Bangladesh</option>
+    <option value="Canada">Canada</option>
+    <option value="France">France</option>
+    <option value="Germany">Germany</option>
+    <option value="Indonesia">Indonesia</option>
+    <option value="Italy">Italy</option>
+    <option value="Japan">Japan</option>
+    <option value="New Zealand">New Zealand</option>
+    <option value="Qatar">Qatar</option>
+    <option value="Saudi Arabia">Saudi Arabia</option>
+    <option value="South Korea">South Korea</option>
+    <option value="Spain">Spain</option>
+    <option value="UAE">UAE</option>
+    <option value="UK">UK</option>
+  </select>
+  {% comment %} <label for="country">Country</label>/ {% endcomment %}
+</div>
+
+    <div class="form-group">
+      <input type="text" id="zip" name="zip" required placeholder=" ">
+      <label for="zip">Postal/ZIP Code</label>
+    </div>
+    <div class="form-group">
+      <input type="tel" id="phone" name="phone" required placeholder=" ">
+      <label for="phone">Phone Number</label>
+    </div>
+    <div class="form-group">
+      <input type="text" id="currency" name="currency" readonly placeholder=" ">
+      <label for="currency">Currency</label>
+    </div>
+    <div class="form-group">
+      <input type="text" id="total" name="total" placeholder=" " readonly>
+      <label for="total">Total Amount</label>
+      <p style="margin-top:1rem; background:#fff3cd; color:#856404; padding:0.6rem 1rem; border-radius:8px; font-size:0.95rem; text-align:center;">
+  ⚠️ Shipping charges are included in the total amount.
+</p>
+
+    </div>
+
+    <button type="submit" id="pay-button">Pay Now</button>
+  </form>
+</div>
+
+<style>
+#international-checkout-container {
+  max-width: 600px;
+  margin: 2rem auto;
+  padding: 1.5rem;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+  font-family: 'Helvetica Neue', sans-serif;
+  position: relative;
+  
+}
+h1 {
+  text-align: center;
+  margin-bottom: 1.5rem;
+}
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+/* Form group with floating label */
+.form-group {
+  position: relative;
+  display: flex;
+  flex-direction: column-reverse;
+}
+
+input {
+  padding: 0.8rem 0.8rem 0.4rem 0.8rem;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  font-size: 1rem;
+  background: transparent;
+}
+
+input:focus {
+  border-color: #007bff;
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(0,123,255,0.2);
+}
+
+label {
+  position: absolute;
+  left: 0.8rem;
+  top: 50%;
+  transform: translateY(-50%);
+  background: #fff;
+  padding: 0 0.2rem;
+  color: #777;
+  font-size: 1rem;
+  pointer-events: none;
+  transition: 0.2s ease all;
+}
+
+/* Float the label when input is focused or has value */
+input:focus + label,
+input:not(:placeholder-shown) + label {
+  top: -0.6rem;
+  font-size: 0.8rem;
+  color: #007bff;
+}
+
+#pay-button {
+  padding: 0.8rem;
+  background: #007bff;
+  color: #fff;
+  border: none;
+  font-size: 1.1rem;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+#pay-button:hover {
+  background: #0056b3;
+}
+
+#pay-button:disabled {
+  background-color: #9e9e9e;
+  cursor: not-allowed;
+}
+
+#pay-button .loader {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  border: 3px solid white;
+  border-top: 3px solid transparent;
+  border-radius: 50%;
+  width: 18px;
+  height: 18px;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  0% { transform: translate(-50%, -50%) rotate(0deg); }
+  100% { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+@media(max-width: 640px){
+  #international-checkout-container {
+    margin: 1rem;
+    padding: 1rem;
+  }
+}
+
+/* Overlay covers the entire form */
+#loader-overlay {
+  position: fixed; /* changed from absolute */
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(255, 255, 255, 0.8); /* semi-transparent white */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999; /* higher than everything */
+  flex-direction: column;
+  gap-y:2px
+}
+
+/* Loader animation stays the same */
+.loader {
+  border: 6px solid #f3f3f3;
+  border-top: 6px solid #007bff;
+  border-radius: 50%;
+  width: 60px;
+  height: 60px;
+  animation: spin 1s linear infinite;
+}
+
+/* Spinner keyframes */
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* Hide overlay utility */
+.hide{
+  display: none;
+}
+
+#redirect-text {
+  font-family: 'Helvetica Neue', sans-serif;
+  font-size: 1rem;
+  color: #007bff;
+  text-align: center;
+  margin-top: 1rem;
+  position: relative;
+  animation: pulse 1.2s infinite;
+}
+
+/* Subtle pulsing effect */
+@keyframes pulse {
+  0% { opacity: 0.6; transform: translateY(0); }
+  50% { opacity: 1; transform: translateY(-2px); }
+  100% { opacity: 0.6; transform: translateY(0); }
+}
+
+</style>
+
+<script>
+  window.customerData = {
+    id: {{ customer.id | json }},
+    email: {{ customer.email | json }},
+    first_name: {{ customer.first_name | json }},
+    last_name: {{ customer.last_name | json }}
+  };
+</script>
+
+
+<script>
+(function waitForCheckoutContainer() {
+  const CHECK_INTERVAL = 100;
+  const MAX_WAIT = 10000;
+  let waited = 0;
+
+  const checkExistence = () => {
+    const container = document.getElementById("checkout-form");
+    if (container) {
+      console.log("✅ Checkout container found, initializing...");
+      initCheckoutForm(container); // pass container
+      return;
+    }
+
+    waited += CHECK_INTERVAL;
+    if (waited < MAX_WAIT) {
+      setTimeout(checkExistence, CHECK_INTERVAL);
+    } else {
+      console.error("❌ Checkout container not found after 10s.");
+    }
+  };
+
+  checkExistence();
+})();
+
+let items = []
+
+function initCheckoutForm(form) {
+  if (!form) {
+    console.error('Form not found!');
+    return;
+  }
+
+
+  async function getPayloadFromURL() {
+    const params = new URLSearchParams(window.location.search);
+    const data = params.get('data');
+    if (!data) return null;
+    try { return JSON.parse(decodeURIComponent(data)); }
+    catch (err) { console.error('Failed to parse checkout payload:', err); return null; }
+  }
+
+
+  {% comment %} const checkoutPayload = getPayloadFromURL(); {% endcomment %}
+  {% comment %} console.log("dataara:",checkoutPayload) {% endcomment %}
+
+  async function convertPrice(pp, cc) {
+    try {
+      const res = await fetch('https://shopify-internationl.goodleather.workers.dev/convert-price', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ pp, cc,countryCode:window.Shopify.country })
+      });
+      return await res.json();
+    } catch (err) { console.error('Conversion failed', err); return null; }
+  }
+  
+  async function updateCheckoutData() {
+     const checkoutPayload = await getPayloadFromURL();
+     window.customer = checkoutPayload.customer
+
+     //to just have varient id and quantity not price
+   items = checkoutPayload.items.map(val => ({
+  variant_id: val.variant_id,
+  quantity: val.quantity
+}));
+
+console.log('dataara', checkoutPayload);
+
+    if (!checkoutPayload) return;
+    try {
+      const currency = localStorage.getItem('currencyWidget') || checkoutPayload.currency || 'USD';
+      const customData = JSON.parse(localStorage.getItem('custom') || '{}');
+      const totalPriceData = await convertPrice(checkoutPayload.totalAmmount, currency);
+      console.log('fromDat:',totalPriceData)
+
+      setTimeout(() => {
+        const currencyInput = document.getElementById('currency');
+        const totalInput = document.getElementById('total');
+        if (!currencyInput || !totalInput) return;
+
+        currencyInput.value = currency;
+        totalInput.value = totalPriceData?.pp || '0.00';
+        if (customData.name) form.name.value = customData.name;
+        if (customData.email) form.email.value = customData.email;
+        if (customData.address) form.address.value = customData.address;
+      }, 300);
+    } catch (err) {
+      console.error('Error updating checkout data', err);
+    }
+  }
+
+  window.addEventListener('storage', (e) => {
+    if (e.key === 'currencyWidget') updateCheckoutData();
+  });
+
+  updateCheckoutData();
+}
+ let serverUrl = "https://shopify-order-goodleather.onrender.com"
+  {% comment %} let serverUrl = "https://fc6c-106-221-233-74.ngrok-free.app" {% endcomment %}
+{% comment %} polling function to get order id {% endcomment %}
+ async function pollOrderStatus(paymentId, interval = 2000, timeout = 60000) {
+  const startTime = Date.now();
+  console.log("insdie pooling:",paymentId, interval, timeout)
+
+  return new Promise((resolve, reject) => {
+    const check = async () => {
+      try {
+        const res = await fetch(`${serverUrl}/order-status/${paymentId}`, {
+    method: "POST",
+  });
+        if (!res.ok) throw new Error("Network error");
+
+        console.log('resposne came:',res)
+
+        const data = await res.json();
+      console.log('resposne parsed :',data)
+        if (data.found && data.orderId) {
+          resolve(data.orderId);
+        } else if (Date.now() - startTime >= timeout) {
+          resolve(null);
+        } else {
+          setTimeout(check, interval);
+        }
+      } catch (err) {
+        reject(err);
+      }
+    };
+    check();
+  });
+};
+
+document.addEventListener('submit', async function (e) {
+  const form = e.target.closest('#checkout-form');
+  if (!form) return; // not our form
+
+  e.preventDefault();
+
+  // 🧩 1️⃣ Check user login
+  if (!window.customerData?.id) {
+    console.log(window)
+    alert("User not logged in. Please login first!");
+    return;
+  }
+
+  // 🧩 2️⃣ Basic validation
+  if (!form.checkValidity()) {
+    alert('Please fill all required fields.');
+    return;
+  }
+
+  {% comment %} addresss {% endcomment %}
+   const loader = document.getElementById("loader-overlay");
+   function showLoader() {
+  loader.classList.remove("hide");
+   }
+
+   function hideLoader() {
+  loader.classList.add("hide");
+    }
+
+    {% comment %} pay button loaders function {% endcomment %}
+     const payButton = document.getElementById('pay-button');
+     console.log('paybuttton',payButton)
+
+function showBtnLoader(button = payButton) {
+  button.disabled = true;
+
+  // Add loader span
+  const loader = document.createElement('span');
+  loader.className = 'loader';
+  button.appendChild(loader);
+}
+
+function hideBtnLoader(button = payButton) {
+  button.disabled = false;
+
+  // Remove loader if exists
+  const loader = button.querySelector('.loader');
+  if (loader) button.removeChild(loader);
+}
+  //address collecting
+   const address1Input = document.getElementById('address1');
+  const address2Input = document.getElementById('address2');
+  const cityInput = document.getElementById('city');
+  const stateInput = document.getElementById('state');
+  const countryInput = document.getElementById('country');
+  const zipInput = document.getElementById('zip');
+  const phoneInput = document.getElementById('phone');
+
+  {% comment %} console.log('inpt:',address1Input.value,address2Input.value,cityInput.value,stateInput.value,countryInput.value,zipInput.value,phoneInput.value) {% endcomment %}
+
+  //triming the adress;
+  const address1 = address1Input.value.trim();
+  const address2 = address2Input.value.trim();
+  const city = cityInput.value.trim();
+  const state = stateInput.value.trim();
+  const country = countryInput.value;
+  const zip = zipInput.value.trim();
+  const phone = phoneInput.value.trim();
+
+
+  // checking if address exists
+  if (!address1) {
+    alert('Please enter your address.');
+    address1Input.focus();
+    return;
+  }
+
+  if (!city) {
+    alert('Please enter your city.');
+    cityInput.focus();
+    return;
+  }
+
+  if (!state) {
+    alert('Please enter your state/province.');
+    stateInput.focus();
+    return;
+  }
+
+  if (!country) {
+    alert('Please enter your country.');
+    countryInput.focus();
+    return;
+  }
+
+  if (!zip) {
+    alert('Please enter your postal/ZIP code.');
+    zipInput.focus();
+    return;
+  }
+
+  if (!phone) {
+    alert('Please enter your phone number.');
+    phoneInput.focus();
+    return;
+  }
+
+  const phoneDigits = phone.replace(/\D/g, '');
+  if (phoneDigits.length < 10) {
+    alert('Please enter a valid phone number (at least 10 digits).');
+    phoneInput.focus();
+    return;
+  }
+
+  // 🧩 3️⃣ Collect form data
+  const paymentData = {
+    name: form.name.value.trim(),
+    email: form.email.value.trim(),
+    address: form.address.value.trim(),
+    currency: form.currency.value || 'INR',
+    total: parseFloat(form.total.value),
+  };
+
+  if (!paymentData.total || paymentData.total <= 0) {
+    alert('Invalid total amount.');
+    return;
+  }
+
+  console.log('🧾 Checkout initiated:', paymentData);
+
+
+  try {
+    showBtnLoader()
+    console.log('jaraHai',items)
+    // 🧱 4️⃣ Step 1: Create Shopify Draft Order
+    const draftRes = await fetch(`${serverUrl}/create-draft-order`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        items: [
+         ...items, // Replace with dynamic cart items
+        ],
+        customerInfo: {
+          name: paymentData.name,
+          email: paymentData.email,
+          {% comment %} address: paymentData.address, {% endcomment %}
+        },
+        id:window.customerData.id,
+        shipping_address:{
+       first_name: paymentData.name,
+       address1: address1,
+       city: city,
+       country: country,
+       zip: zip,
+       phone: phone,
+       province:state
+     },
+        note: 'Order initiated via custom checkout',
+        tags: "custom-international-checkout",
+      }),
+    });
+
+    if (!draftRes.ok) throw new Error('Failed to create draft order');
+    const draftData = await draftRes.json();
+
+    const draftOrderId = draftData?.draftOrderId;
+    if (!draftOrderId) throw new Error('Missing draftOrderId from backend');
+
+    console.log('✅ Draft order created:', draftOrderId);
+
+    // 🧱 5️⃣ Step 2: Create Razorpay Order
+    const razorpayRes = await fetch(`${serverUrl}/create-razorpay-order`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        amount: paymentData.total,
+        currency: paymentData.currency,
+        draftOrderId,
+      }),
+    });
+
+    if (!razorpayRes.ok) throw new Error('Failed to create Razorpay order');
+    const { razorpayOrderId, amount, currency } = await razorpayRes.json();
+
+    if (!razorpayOrderId) throw new Error('Missing Razorpay order ID from backend');
+
+    console.log('💰 Razorpay order created:', razorpayOrderId);
+
+    // 🧱 6️⃣ Step 3: Open Razorpay Checkout
+    const options = {
+      key: 'rzp_live_SIUttPotQBz3ce', // Replace with live key in production
+      amount: Math.round(amount), // Razorpay already returns amount * 100
+      currency: currency,
+      name: 'Good Leather Garments',
+      description: 'Order Payment',
+      image: 'https://your-logo-url.com/logo.png',
+      order_id: razorpayOrderId,
+      handler: function (response) {
+        console.log('🎉 Payment successful:', response)
+        const paymentId = response.razorpay_payment_id
+        console.log("payemtnid:", paymentId)
+        showLoader();
+
+          pollOrderStatus(paymentId, 2000, 60000) 
+    .then(orderId => {
+       hideLoader();
+      if (orderId) {
+        console.log("Order ID generated:", orderId);
+
+        // Update UI cart empty it 
+         fetch('/cart/clear.js', {
+  method: 'POST',
+  headers: {
+    'Content-Type': 'application/json'
+  }
+})
+.then(() => {
+  // cart now empty
+  console.log("Cart cleared!");
+});
+
+       //redirect user to detail sucesss page
+         window.location.href = `/pages/custom-success?order_id=${orderId}&payment_id=${paymentId}&amount=${amount}&currency=${currency}` 
+        {% comment %} alert(`Order successful! Your order ID: ${orderId}`); {% endcomment %}
+      } else {
+        console.warn("Order ID not generated within timeout.");
+        alert("Payment succeeded, but order is not ready yet. Try refreshing later.");
+      }
+    })
+    .catch(err => {
+       hideLoader();
+      console.error("Polling failed:", err);
+      alert("An error occurred while fetching order status.");
+    })
+        {% comment %} alert(`Payment successful! Payment ID: ${response.razorpay_payment_id}`); {% endcomment %}
+       
+      },
+      prefill: {
+        name: paymentData.name,
+        email: paymentData.email,
+      },
+      notes: {
+        draft_order_id: draftOrderId,
+        customer_id: window.customerData.id,
+      },
+      theme: { color: '#007bff' }
+    };
+  
+    {% comment %} closing button loader everthing went fine till here {% endcomment %}
+     hideBtnLoader()
+    const rzp = new Razorpay(options);
+    rzp.on('payment.failed', function (response) {
+      console.error('❌ Payment failed:', response.error);
+      alert('Payment failed. Please try again.');
+    });
+
+    console.log('🚀 Opening Razorpay Checkout...');
+    rzp.open();
+
+  } catch (err) {
+    hideBtnLoader()
+    console.error('🔥 Checkout error:', err);
+    alert(`Something went wrong: ${err.message}`);
+  }
+});
+
+</script>
+
+
